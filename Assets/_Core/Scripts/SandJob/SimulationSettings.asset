@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20c5526635a02ed479e4f7807669ce8b, type: 3}
+  m_Name: SimulationSettings
+  m_EditorClassIdentifier: 
+  simulationSubsteps: 2
+  diagonalSlideChancePercent: 100
+  randomizeScanDirection: 1
+  randomSeed: 12345
+  upscaleMultiplier: 4
+  eraseBrushRadius: 2
+  emptyCellColor:
+    serializedVersion: 2
+    rgba: 0
+  eraseColorMatchThreshold: 30
+  enableLiveColorStats: 1
+  colorStatsTolerance: 32
+  enableDebugClearAllHotkey: 0
+  debugClearAllKey: 99

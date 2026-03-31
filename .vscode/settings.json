@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "ParticleSimulation.slnx",
+    "dotnet.defaultSolution": "SandSim_MacDucAnh.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
