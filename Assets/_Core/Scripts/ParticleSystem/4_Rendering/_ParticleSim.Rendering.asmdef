@@ -1,0 +1,17 @@
+{
+    "name": "_ParticleSim.Rendering",
+    "rootNamespace": "ParticleSim.Rendering",
+    "references": [
+        "GUID:ca02cd95f3d68f0498c85c5c3dd12cf7",
+        "GUID:7f8aaf79aec5e9344bc597e009b9d5e9"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
