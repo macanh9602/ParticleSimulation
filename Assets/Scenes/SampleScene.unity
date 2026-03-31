@@ -317,8 +317,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7d9c3d6dbba89148bd977a18794b887, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  particleMaterial: {fileID: 0}
-  pointSize: 15
+  proceduralMaterial: {fileID: 356530026}
+  pointSize: 20
+  cornerRadius: 0.35
   scalePointSizeByDpi: 1
   renderBounds:
     m_Center: {x: 0, y: 0, z: 0}
@@ -341,6 +342,36 @@ MonoBehaviour:
   spawnCentre: {x: 0, y: 3}
   spawnSize: {x: 5, y: 5}
   jitterStr: 0
+--- !u!21 &356530026
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ParticleSim/ProceduralPoints
+  m_Shader: {fileID: 4800000, guid: b4f80ac201d68e74880cb214dbdd805d, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _CornerRadius: 0.35
+    - _PointSize: 2
+    m_Colors: []
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0

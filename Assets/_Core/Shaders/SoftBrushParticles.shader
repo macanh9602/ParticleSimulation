@@ -11,9 +11,11 @@ Shader "ParticleSim/SoftBrushParticles"
 
         Pass
         {
-            Blend One One
+            // Separate blending for RGB and Alpha
+            // RGB: Normal blend (SrcAlpha OneMinusSrcAlpha)
+            // Alpha: Additive (One One) - for density accumulation
+            Blend SrcAlpha OneMinusSrcAlpha, One One
             ZWrite Off
-            ZTest Always
             Cull Off
 
             HLSLPROGRAM
@@ -36,11 +38,12 @@ Shader "ParticleSim/SoftBrushParticles"
             {
                 float4 positionCS : SV_POSITION;
                 float4 color : COLOR0;
-                float2 localUV : TEXCOORD0;
+                float2 localCorner : TEXCOORD0;
             };
 
             float2 GetCorner(uint cornerID)
             {
+                // Generate quad: 6 vertices (2 triangles)
                 if (cornerID == 0) return float2(-1, -1);
                 if (cornerID == 1) return float2( 1, -1);
                 if (cornerID == 2) return float2( 1,  1);
@@ -58,29 +61,37 @@ Shader "ParticleSim/SoftBrushParticles"
 
                 float2 posXY = _Positions[particleIndex];
                 float4 positionWS = float4(posXY.x, posXY.y, 0, 1);
+
                 float4 centerCS = mul(UNITY_MATRIX_VP, positionWS);
 
                 float2 corner = GetCorner(cornerIndex);
                 float halfSize = max(1.0, _PointSize) * 0.5;
 
+                // Convert screen-space offset to clip space
                 float2 clipOffset;
                 clipOffset.x = corner.x * (2.0 * halfSize / _ScreenParams.x) * centerCS.w;
                 clipOffset.y = corner.y * (2.0 * halfSize / _ScreenParams.y) * centerCS.w;
 
                 output.positionCS = centerCS + float4(clipOffset, 0, 0);
                 output.color = _Colors[particleIndex];
-                output.localUV = corner;
+                output.localCorner = corner;
                 return output;
             }
 
             float4 frag(Varyings input) : SV_Target
             {
-                float radius = length(input.localUV);
-                float alpha = saturate(1.0 - radius);
-                alpha = alpha * alpha;
-
-                float3 weightedColor = input.color.rgb * alpha;
-                return float4(weightedColor, alpha);
+                // Compute radial distance from center of quad
+                float distanceSq = dot(input.localCorner, input.localCorner);
+                
+                // Radial gradient: smooth falloff from center (1.0) to edge (0.0)
+                // Using a soft circle with smooth step
+                float alpha = smoothstep(1.2, 0.0, distanceSq);
+                
+                // Apply color and alpha gradient
+                float4 output = input.color;
+                output.a *= alpha;
+                
+                return output;
             }
             ENDHLSL
         }
