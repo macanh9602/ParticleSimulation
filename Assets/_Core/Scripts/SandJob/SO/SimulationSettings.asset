@@ -16,8 +16,9 @@ MonoBehaviour:
   diagonalSlideChancePercent: 100
   randomizeScanDirection: 1
   randomSeed: 12345
-  upscaleMultiplier: 4
-  eraseBrushRadius: 2
+  eraseBrushRadius: 1
+  renderMode: 0
+  displayUpscaleMultiplier: 2
   emptyCellColor:
     serializedVersion: 2
     rgba: 0

@@ -1,5 +1,6 @@
 using UnityEngine;
 using SandJob.Boostrap;
+using SandJob.Data;
 
 namespace SandJob.Entities.Domain
 {
@@ -12,6 +13,10 @@ namespace SandJob.Entities.Domain
         [Header("Fire Settings")]
         [SerializeField] private Vector3 localFireAxis = Vector3.forward;
         [SerializeField, Min(0.1f)] private float fireDistance = 50f;
+
+        [Header("Color Erase")]
+        [SerializeField] private bool eraseByColor = true;
+        [SerializeField, Min(0)] private int colorStatIndex = 0;
 
         [Header("Debug")]
         [SerializeField] private bool drawDebugRay = true;
@@ -43,7 +48,32 @@ namespace SandJob.Entities.Domain
                 Debug.DrawRay(fireRay.origin, fireRay.direction * fireDistance, debugRayColor, 0f);
             }
 
-            sandSimulation.TryEraseFromWorldRay(fireRay, fireDistance, true);
+            if (eraseByColor && TryGetTargetColor(out Color32 targetColor))
+            {
+                sandSimulation.TryEraseByColorFromWorldRay(fireRay, fireDistance, targetColor, true);
+            }
+            else
+            {
+                sandSimulation.TryEraseFromWorldRay(fireRay, fireDistance, true);
+            }
+        }
+
+        private bool TryGetTargetColor(out Color32 color)
+        {
+            color = default;
+
+            SandDataAsset data = sandSimulation != null ? sandSimulation.SandData : null;
+            if (data == null)
+                return false;
+
+            var stats = data.InitialColorStats;
+            if (stats == null || stats.Count == 0)
+                return false;
+
+            int safeIndex = Mathf.Clamp(colorStatIndex, 0, stats.Count - 1);
+            colorStatIndex = safeIndex;
+            color = stats[safeIndex].color;
+            return true;
         }
 
         void OnDrawGizmosSelected()

@@ -60,6 +60,24 @@ namespace SandJob.Entities.Domain
         }
 
         /// <summary>
+        /// Try to erase matching-color particles from a world ray.
+        /// </summary>
+        public bool TryEraseByColorFromWorldRay(Ray ray, float maxDistance, Color32 targetColor, bool justCheckLowestRow = false)
+        {
+            if (grid == null || !grid.IsCreated || displayRenderer == null)
+                return false;
+
+            if (!Physics.Raycast(ray, out RaycastHit hit, maxDistance))
+                return false;
+
+            if (!IsDisplayHit(hit))
+                return false;
+
+            Vector2 textureCoord = new Vector2(hit.textureCoord.x, justCheckLowestRow ? 0 : hit.textureCoord.y);
+            return EraseByColorAtCoord(textureCoord, targetColor);
+        }
+
+        /// <summary>
         /// Erase particles at texture coordinates with brush radius (scaled by upscale multiplier).
         /// </summary>
         public void EraseAtTextureCoord(Vector2 textureCoord)
@@ -89,8 +107,9 @@ namespace SandJob.Entities.Domain
         /// <summary>
         /// Erase particles of matching color at texture coordinates.
         /// </summary>
-        public void EraseByColorAtCoord(Vector2 textureCoord, Color32 targetColor)
+        public bool EraseByColorAtCoord(Vector2 textureCoord, Color32 targetColor)
         {
+            bool erasedAny = false;
             int px = (int)(textureCoord.x * grid.Width);
             int py = (int)(textureCoord.y * grid.Height);
 
@@ -111,9 +130,12 @@ namespace SandJob.Entities.Domain
                     if (IsColorSimilar(particle.Color, targetColor, eraseColorMatchThreshold))
                     {
                         grid.SetParticleByIndex(index, SandGrid.CreateEmptyParticle());
+                        erasedAny = true;
                     }
                 }
             }
+
+            return erasedAny;
         }
 
         /// <summary>

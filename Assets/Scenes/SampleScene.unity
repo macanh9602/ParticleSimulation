@@ -317,7 +317,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   displayRenderer: {fileID: 568226730}
-  artWorkTexture: {fileID: 2800000, guid: 9d6738eba08753d478d948dbb0e2e78e, type: 3}
+  sandData: {fileID: 11400000, guid: 60af002e49a888446a5c5fd944db37fe, type: 2}
   settings: {fileID: 11400000, guid: 7088692cf576c054ba55a8a2186f3183, type: 2}
 --- !u!1 &339918439
 GameObject:
@@ -643,7 +643,7 @@ GameObject:
   - component: {fileID: 1571343283}
   - component: {fileID: 1571343287}
   m_Layer: 0
-  m_Name: Cylinder
+  m_Name: Bucket
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

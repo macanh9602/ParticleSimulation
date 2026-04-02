@@ -12,9 +12,6 @@ namespace SandJob.Data
         [SerializeField] public bool randomizeScanDirection = true;
         [SerializeField] public int randomSeed = 12345;
 
-        [Title("Initialization Settings")]
-        [SerializeField, Range(1, 8)] public int upscaleMultiplier = 1;
-
         [Title("Input Settings")]
         [SerializeField, Range(1, 12)] public int eraseBrushRadius = 2;
 

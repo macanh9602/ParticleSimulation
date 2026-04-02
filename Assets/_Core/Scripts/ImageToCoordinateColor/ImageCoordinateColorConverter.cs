@@ -42,16 +42,16 @@ namespace Reusable.ImageCoordinateColor
         private static bool ShouldIgnore(Color pixel, ImageCoordinateColorSettings settings, out Color outputColor)
         {
             outputColor = pixel;
+            bool isTransparent = pixel.a < settings.alphaThreshold;
 
-            if (settings.ignoreTransparent && pixel.a < settings.alphaThreshold)
+            if (settings.ignoreTransparent && isTransparent)
             {
-                // if (settings.includeIgnoredTransparentPixels)
-                // {
-                //     outputColor = settings.transparentFallbackColor;
-                //     return false;
-                // }
-
                 return true;
+            }
+
+            if (!settings.ignoreTransparent && isTransparent && settings.forceTransparentToColor)
+            {
+                outputColor = settings.transparentReplacementColor;
             }
 
             if (!settings.ignoreExactColor)

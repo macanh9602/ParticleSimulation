@@ -1,0 +1,42 @@
+OVDF v1.1
+SandJob.Boostrap.SandSimulation, Assembly-CSharp
+MetaGuid:52e69d2c1112a894eaa9ef21cebae578
+
+# $J9P6FQkVvwqcf1wvkTr9DJ
+Position: $root:13
++ [Sirenix.OdinInspector.FoldoutGroupAttribute]
+	GroupName = "Runtime"
+
+# $7DYfRhPJv8th56vhgk7q44
+Position: $root:14
++ [Sirenix.OdinInspector.FoldoutGroupAttribute]
+	GroupName = "Editor"
+
+# $83kDdXdw7jhPQiCxDdcvRj
+Position: $root:0
++ [Sirenix.OdinInspector.FoldoutGroupAttribute]
+	GroupName = "Ref"
+
+# UpdateColorStats()
+Position: $7DYfRhPJv8th56vhgk7q44:1
+
+# CountParticles()
+Position: $7DYfRhPJv8th56vhgk7q44:2
+
+# ClearAll()
+Position: $7DYfRhPJv8th56vhgk7q44:0
+
+# particleCount
+Position: $J9P6FQkVvwqcf1wvkTr9DJ:0
+
+# displayColorStats
+Position: $J9P6FQkVvwqcf1wvkTr9DJ:1
+
+# displayRenderer
+Position: $83kDdXdw7jhPQiCxDdcvRj:0
+
+# sandData
+Position: $83kDdXdw7jhPQiCxDdcvRj:1
+
+# settings
+Position: $83kDdXdw7jhPQiCxDdcvRj:2

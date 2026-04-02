@@ -13,30 +13,31 @@ namespace SandJob.Boostrap
     /// </summary>
     public class SandSimulation : MonoBehaviour
     {
-        [Header("References")]
+        //references
         [SerializeField] private MeshRenderer displayRenderer;
-        [SerializeField] private Texture2D artWorkTexture;
+        [SerializeField] private SandDataAsset sandData;
         [SerializeField] private SimulationSettings settings;
+
+        //runtime state
+        [ShowInInspector, ReadOnly] private int particleCount;
+        [ShowInInspector, TableList(IsReadOnly = true)] private System.Collections.Generic.List<ColorStat> displayColorStats;
 
         // Core modules
         private SandGrid grid;
-        private GridInitializer gridInitializer;
         private SimulationProcessor simulationProcessor;
         private SandRenderer gridRenderer;
         private ColorStatsTracker colorStats;
         private InteractionManager interactionManager;
         private DebugTools debugTools;
 
-        // Display stats
-        [ShowInInspector, ReadOnly] private int particleCount;
-        [ShowInInspector, TableList(IsReadOnly = true)] private System.Collections.Generic.List<ColorStat> displayColorStats;
+        public SandDataAsset SandData => sandData;
 
         void Start()
         {
             // Validate setup
-            if (artWorkTexture == null || displayRenderer == null)
+            if (displayRenderer == null)
             {
-                Debug.LogError("[SandSimulation] Missing artWorkTexture or displayRenderer");
+                Debug.LogError("[SandSimulation] Missing displayRenderer");
                 enabled = false;
                 return;
             }
@@ -47,30 +48,69 @@ namespace SandJob.Boostrap
                 settings = ScriptableObject.CreateInstance<SimulationSettings>();
             }
 
-            int width = artWorkTexture.width * settings.upscaleMultiplier;
-            int height = artWorkTexture.height * settings.upscaleMultiplier;
+            if (!Init(sandData))
+            {
+                enabled = false;
+            }
+        }
+
+        public bool Init(SandDataAsset inputData)
+        {
+            if (inputData == null)
+            {
+                Debug.LogError("[SandSimulation] Missing SandDataAsset reference");
+                return false;
+            }
+
+            if (!inputData.IsValid)
+            {
+                Debug.LogError("[SandSimulation] SandDataAsset is invalid. Ensure width/height and particle array length are correct");
+                return false;
+            }
+
+            if (grid != null)
+            {
+                grid.Dispose();
+            }
+
+            if (gridRenderer != null)
+            {
+                gridRenderer.Dispose();
+            }
+
+            int width = inputData.Width;
+            int height = inputData.Height;
 
             // Initialize grid
             grid = new SandGrid(width, height);
 
+            Particle[] particles = inputData.Particles;
+            for (int i = 0; i < particles.Length; i++)
+            {
+                grid.SetParticleByIndex(i, particles[i]);
+            }
+
             // Initialize modules
-            gridInitializer = new GridInitializer();
             simulationProcessor = new SimulationProcessor(grid, settings.diagonalSlideChancePercent, settings.randomizeScanDirection, settings.randomSeed);
             gridRenderer = new SandRenderer(displayRenderer, grid, width, height);
             colorStats = new ColorStatsTracker(grid, settings.colorStatsTolerance);
-            interactionManager = new InteractionManager(grid, displayRenderer, settings.eraseBrushRadius, settings.eraseColorMatchThreshold, settings.upscaleMultiplier);
+            int interactionUpscale = Mathf.Max(1, inputData.BakedUpscaleMultiplier);
+            interactionManager = new InteractionManager(grid, displayRenderer, settings.eraseBrushRadius, settings.eraseColorMatchThreshold, interactionUpscale);
             debugTools = new DebugTools(grid, colorStats);
 
-            displayColorStats = colorStats.ColorStats;
+            displayColorStats = new System.Collections.Generic.List<ColorStat>(inputData.InitialColorStats);
+            particleCount = inputData.TotalParticles;
 
-            // Load artwork into grid with upscaling
-            int particlesLoaded = gridInitializer.InitializeFromArtwork(grid, artWorkTexture, settings.upscaleMultiplier);
-            Debug.Log($"[SandSimulation] Loaded {particlesLoaded} particles from artwork (upscale: {settings.upscaleMultiplier}x, grid: {width}x{height})");
+            Debug.Log($"[SandSimulation] Initialized from SandDataAsset with {inputData.TotalParticles} particles (grid: {width}x{height}, baked upscale: {interactionUpscale}x)");
 
             // Initial render and stats
             gridRenderer.RenderGrid(default);
             colorStats.ColorStatsDirty = true;
             colorStats.UpdateStats();
+            displayColorStats = colorStats.ColorStats;
+            particleCount = colorStats.RemainingParticles;
+
+            return true;
         }
 
         void Update()
@@ -130,6 +170,24 @@ namespace SandJob.Boostrap
                 return false;
 
             bool erased = interactionManager.TryEraseFromWorldRay(ray, maxDistance, justCheckLowestRow);
+            if (erased)
+            {
+                colorStats.ColorStatsDirty = true;
+                particleCount = debugTools.CountParticles();
+            }
+
+            return erased;
+        }
+
+        /// <summary>
+        /// Public API: Erase matching-color sand from world ray (called by Bucket).
+        /// </summary>
+        public bool TryEraseByColorFromWorldRay(Ray ray, float maxDistance, Color32 targetColor, bool justCheckLowestRow = false)
+        {
+            if (interactionManager == null || grid == null || !grid.IsCreated)
+                return false;
+
+            bool erased = interactionManager.TryEraseByColorFromWorldRay(ray, maxDistance, targetColor, justCheckLowestRow);
             if (erased)
             {
                 colorStats.ColorStatsDirty = true;
